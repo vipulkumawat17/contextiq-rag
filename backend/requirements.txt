@@ -1,0 +1,6 @@
+# Phase 1: only what check_keys.py needs. Later phases add more lines here.
+python-dotenv>=1.0
+qdrant-client>=1.12
+google-genai>=1.0
+cohere>=5.13
+groq>=0.30
