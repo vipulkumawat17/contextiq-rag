@@ -75,6 +75,27 @@ def check_cohere() -> str:
     best = res.results[0]
     return f"{model} picked: \"{docs[best.index]}\" (score {best.relevance_score:.2f})"
 
+def check_llm() -> str:
+    provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+    if provider == "gemini":
+        return check_gemini_llm()
+    if provider == "groq":
+        return check_groq()
+    raise RuntimeError(f"LLM_PROVIDER must be gemini or groq, not {provider!r}")
+
+
+def check_gemini_llm() -> str:
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=need("GEMINI_API_KEY"))
+    model = os.getenv("LLM_MODEL", "gemini-3.8-flash")
+    resp = client.models.generate_content(
+        model=model,
+        contents="Reply with exactly: OK",
+        config=types.GenerateContentConfig(temperature=0),
+    )
+    return f"{model} replied: {(resp.text or '').strip()!r}"
 
 def check_groq() -> str:
     from groq import Groq
@@ -95,7 +116,7 @@ CHECKS = [
     ("Qdrant Cloud (vector DB)", "QDRANT_API_KEY", check_qdrant),
     ("Gemini (embeddings)", "GEMINI_API_KEY", check_gemini),
     ("Cohere (reranker)", "COHERE_API_KEY", check_cohere),
-    ("Groq (LLM)", "GROQ_API_KEY", check_groq),
+    ("LLM", None, check_llm),
 ]
 
 
@@ -109,6 +130,10 @@ def main() -> int:
 
     failures = 0
     for label, key_name, fn in CHECKS:
+        if key_name is None:
+            provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+            label = f"LLM ({provider})"
+            key_name = "GROQ_API_KEY" if provider == "groq" else "GEMINI_API_KEY"
         print(f"- {label}  [key {mask(os.getenv(key_name))}]")
         start = time.perf_counter()
         try:

@@ -133,9 +133,9 @@ What each service does in our RAG app:
 | Service | Role in the app | Free plan |
 |---|---|---|
 | **Qdrant Cloud** | Vector database: stores text chunks as vectors and finds similar ones | 1 free cluster (1 GB RAM, 4 GB disk, roughly 1 million 768-dim vectors) |
-| **Google Gemini** | Embeddings: turns text into a list of 768 numbers ("a vector") | Free tier in Google AI Studio |
 | **Cohere** | Reranker: re-sorts the found chunks by how well they answer the question | Trial key: 10 rerank calls/minute, 1,000 calls/month |
-| **Groq** | LLM: writes the final answer with citations | Free tier with rate limits |
+| **Google Gemini** | Two jobs with one key: embeddings (text to 768 numbers) and the LLM that writes the final answer with citations | Free tier in Google AI Studio |
+| **Groq** (optional) | Alternative LLM, only if you set `LLM_PROVIDER=groq` | Free tier with rate limits |
 
 First create your `.env` file from the example:
 
@@ -174,6 +174,8 @@ Paste each key right after its `=`, with no quotes and no spaces.
 
 We use the model `gemini-embedding-001` with 768 dimensions (the older
 `text-embedding-004` has been retired, so don't use tutorials that mention it).
+This one key also runs the LLM: `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.8-flash`
+(already in .env.example). Check your free-tier limits at https://aistudio.google.com/rate-limit.
 
 ### 1.3 Cohere (reranker)
 
@@ -183,6 +185,8 @@ We use the model `gemini-embedding-001` with 768 dimensions (the older
 3. Put it in `COHERE_API_KEY=`.
 
 ### 1.4 Groq (LLM)
+
+We use Gemini as the LLM, so skip this. To try Groq later, set LLM_PROVIDER=groq and LLM_MODEL=llama-3.3-70b-versatile, then:
 
 1. Go to https://console.groq.com and sign up.
 2. Open **API Keys** (https://console.groq.com/keys), click **Create API Key**,
@@ -214,7 +218,12 @@ Success looks like:
 - Groq (LLM)  [key gsk_...k2Lm]
   PASS  llama-3.3-70b-versatile replied: 'OK'  (300 ms)
 
-All 4 services work. Phase 1 is done!
+- LLM (gemini)  [key AIza...3fGh]
+  PASS  gemini-3.8-flash replied: 'OK'  (900 ms)
+
+All checks passed. Phase 1 is done!
+
+
 ```
 
 ### 1.6 If something fails
@@ -229,6 +238,7 @@ All 4 services work. Phase 1 is done!
 | Cohere `401` / `invalid api token` | Copy the trial key again. |
 | Groq `401` / `invalid_api_key` | Create a new key and paste it. |
 | `ModuleNotFoundError` | The venv isn't active. Activate it and run `pip install -r requirements.txt`. |
+| Gemini LLM `404` / `model not found` | Set `LLM_MODEL=gemini-3.6-flash` (or `gemini-3.5-flash-lite`) and run again. |
 
 ### 1.7 Save your progress
 
