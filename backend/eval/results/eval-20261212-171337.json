@@ -1,0 +1,524 @@
+{
+  "when": "2026-12-12T17:13:37",
+  "url": "http://127.0.0.1:8000",
+  "config": {
+    "status": "ok",
+    "version": "0.6.0",
+    "password_required": false,
+    "collection": "cotextio-rag",
+    "embedding": "gemini-embedding-001 (768 dims)",
+    "reranker": "rerank-v3.5",
+    "llm": "cohere / c4ai-aya-expanse-32b",
+    "chunking": {
+      "size_tokens": 1000,
+      "overlap_tokens": 150
+    },
+    "retrieval": {
+      "top_k": 12,
+      "top_n": 4,
+      "min_score": 0.15
+    },
+    "limits": {
+      "max_upload_mb": 5,
+      "queries_per_minute": 8
+    }
+  },
+  "summary": {
+    "passed": 9,
+    "total": 13,
+    "pass_rate": 0.692,
+    "found_right_file": 10,
+    "cited_right_file": 6,
+    "keywords_ok": 10,
+    "false_refusals": 0,
+    "answerable": 10,
+    "refused_correctly": 3,
+    "unanswerable": 3,
+    "errors": 0,
+    "latency_ms": {
+      "median": 3362,
+      "p95": 5215,
+      "max": 5932,
+      "median_by_stage": {
+        "embed_ms": 490,
+        "retrieve_ms": 1483,
+        "rerank_ms": 422,
+        "generate_ms": 789
+      }
+    },
+    "avg_prompt_tokens": 330,
+    "total_cost_usd": 0.026
+  },
+  "cases": [
+    {
+      "id": "refund-window",
+      "question": "How many days do I have to ask for a full refund?",
+      "answerable": true,
+      "answer": "You have 30 days from your first payment to ask for a full refund [1]. After 30 days, monthly plans are not refunded in full, but you can cancel and stop future charges [1].",
+      "timings": {
+        "embed_ms": 383.8,
+        "retrieve_ms": 370.3,
+        "rerank_ms": 442.1,
+        "generate_ms": 1272.1,
+        "total_ms": 2468.7
+      },
+      "tokens": {
+        "query_embedding_est": 13,
+        "prompt": 459,
+        "completion": 45
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [
+        1
+      ],
+      "grounded": true,
+      "cited_files": [
+        "refund-policy.md"
+      ],
+      "passage_files": [
+        "refund-policy.md",
+        "refund-policy.md",
+        "refund-policy.md"
+      ],
+      "found": true,
+      "cited": true,
+      "keywords": true,
+      "passed": true,
+      "why": ""
+    },
+    {
+      "id": "card-refund-time",
+      "question": "How long do card refunds take to show up on my statement?",
+      "answerable": true,
+      "answer": "Card refunds take 5 to 10 working days to appear on your statement. [1]",
+      "timings": {
+        "embed_ms": 484.2,
+        "retrieve_ms": 1482.8,
+        "rerank_ms": 391.5,
+        "generate_ms": 769.9,
+        "total_ms": 3128.6
+      },
+      "tokens": {
+        "query_embedding_est": 13,
+        "prompt": 459,
+        "completion": 21
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [
+        1
+      ],
+      "grounded": true,
+      "cited_files": [
+        "refund-policy.md"
+      ],
+      "passage_files": [
+        "refund-policy.md",
+        "refund-policy.md",
+        "refund-policy.md"
+      ],
+      "found": true,
+      "cited": true,
+      "keywords": true,
+      "passed": true,
+      "why": ""
+    },
+    {
+      "id": "bank-transfer-time",
+      "question": "How long can a refund by bank transfer take?",
+      "answerable": true,
+      "answer": "A refund by bank transfer can take up to 14 working days. [1]",
+      "timings": {
+        "embed_ms": 720.5,
+        "retrieve_ms": 1602.8,
+        "rerank_ms": 412.0,
+        "generate_ms": 789.0,
+        "total_ms": 3524.6
+      },
+      "tokens": {
+        "query_embedding_est": 10,
+        "prompt": 456,
+        "completion": 19
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [
+        1
+      ],
+      "grounded": true,
+      "cited_files": [
+        "refund-policy.md"
+      ],
+      "passage_files": [
+        "refund-policy.md",
+        "refund-policy.md",
+        "refund-policy.md"
+      ],
+      "found": true,
+      "cited": true,
+      "keywords": true,
+      "passed": true,
+      "why": ""
+    },
+    {
+      "id": "how-to-request",
+      "question": "Which email address do I write to for a refund?",
+      "answerable": true,
+      "answer": "You should email `billing@northwind.example` to request a refund. [1]",
+      "timings": {
+        "embed_ms": 460.3,
+        "retrieve_ms": 1626.7,
+        "rerank_ms": 378.7,
+        "generate_ms": 755.6,
+        "total_ms": 3221.5
+      },
+      "tokens": {
+        "query_embedding_est": 11,
+        "prompt": 245,
+        "completion": 20
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [
+        1
+      ],
+      "grounded": true,
+      "cited_files": [
+        "refund-policy.md"
+      ],
+      "passage_files": [
+        "refund-policy.md"
+      ],
+      "found": true,
+      "cited": true,
+      "keywords": true,
+      "passed": true,
+      "why": ""
+    },
+    {
+      "id": "refund-fee",
+      "question": "Does Northwind charge a fee for refunds?",
+      "answerable": true,
+      "answer": "No, Northwind does not charge a fee for refunds. According to the provided text [1], \"Northwind does not charge a fee for refunds, but your bank may charge a currency conversion fee, which we cannot cover.\"",
+      "timings": {
+        "embed_ms": 454.1,
+        "retrieve_ms": 1440.2,
+        "rerank_ms": 442.1,
+        "generate_ms": 1292.1,
+        "total_ms": 3628.9
+      },
+      "tokens": {
+        "query_embedding_est": 9,
+        "prompt": 615,
+        "completion": 47
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [
+        1
+      ],
+      "grounded": true,
+      "cited_files": [
+        "refund-policy.md"
+      ],
+      "passage_files": [
+        "refund-policy.md",
+        "refund-policy.md",
+        "refund-policy.md",
+        "office-handbook.txt"
+      ],
+      "found": true,
+      "cited": true,
+      "keywords": true,
+      "passed": true,
+      "why": ""
+    },
+    {
+      "id": "dogs",
+      "question": "Can I bring my dog to the office?",
+      "answerable": true,
+      "answer": "Yes, you can bring your well-behaved dog to the office on Fridays, as long as you keep them on a lead in shared areas and away from the kitchen.",
+      "timings": {
+        "embed_ms": 698.0,
+        "retrieve_ms": 1449.4,
+        "rerank_ms": 2638.1,
+        "generate_ms": 1146.8,
+        "total_ms": 5932.5
+      },
+      "tokens": {
+        "query_embedding_est": 9,
+        "prompt": 410,
+        "completion": 40
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [],
+      "grounded": true,
+      "cited_files": [],
+      "passage_files": [
+        "office-handbook.txt"
+      ],
+      "found": true,
+      "cited": false,
+      "keywords": true,
+      "passed": false,
+      "why": "did not cite office-handbook.txt"
+    },
+    {
+      "id": "remote-days",
+      "question": "How many days a week can I work from home?",
+      "answerable": true,
+      "answer": "Everyone can work from home up to three days a week. You need to inform your team lead about these days by Monday morning.",
+      "timings": {
+        "embed_ms": 2231.6,
+        "retrieve_ms": 1576.3,
+        "rerank_ms": 410.2,
+        "generate_ms": 997.0,
+        "total_ms": 5215.3
+      },
+      "tokens": {
+        "query_embedding_est": 11,
+        "prompt": 412,
+        "completion": 33
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [],
+      "grounded": true,
+      "cited_files": [],
+      "passage_files": [
+        "office-handbook.txt"
+      ],
+      "found": true,
+      "cited": false,
+      "keywords": true,
+      "passed": false,
+      "why": "did not cite office-handbook.txt"
+    },
+    {
+      "id": "core-hours",
+      "question": "What are the core hours when everyone must be online?",
+      "answerable": true,
+      "answer": "The core hours when everyone must be reachable online are from 10 am to 4 pm.",
+      "timings": {
+        "embed_ms": 461.4,
+        "retrieve_ms": 360.5,
+        "rerank_ms": 358.6,
+        "generate_ms": 881.1,
+        "total_ms": 2061.8
+      },
+      "tokens": {
+        "query_embedding_est": 11,
+        "prompt": 412,
+        "completion": 23
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [],
+      "grounded": true,
+      "cited_files": [],
+      "passage_files": [
+        "office-handbook.txt"
+      ],
+      "found": true,
+      "cited": false,
+      "keywords": true,
+      "passed": false,
+      "why": "did not cite office-handbook.txt"
+    },
+    {
+      "id": "meal-limit",
+      "question": "How much is paid back for meals on a business trip?",
+      "answerable": true,
+      "answer": "Meals on business trips are covered up to $40 dollars a day.",
+      "timings": {
+        "embed_ms": 490.2,
+        "retrieve_ms": 1539.3,
+        "rerank_ms": 546.0,
+        "generate_ms": 786.5,
+        "total_ms": 3362.3
+      },
+      "tokens": {
+        "query_embedding_est": 12,
+        "prompt": 413,
+        "completion": 20
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [],
+      "grounded": true,
+      "cited_files": [],
+      "passage_files": [
+        "office-handbook.txt"
+      ],
+      "found": true,
+      "cited": false,
+      "keywords": true,
+      "passed": false,
+      "why": "did not cite office-handbook.txt"
+    },
+    {
+      "id": "opening-hours",
+      "question": "When is the office open?",
+      "answerable": true,
+      "answer": "The office is open from 8 am to 8 pm, Monday to Friday. [1]",
+      "timings": {
+        "embed_ms": 1092.8,
+        "retrieve_ms": 2423.6,
+        "rerank_ms": 788.8,
+        "generate_ms": 836.1,
+        "total_ms": 5141.5
+      },
+      "tokens": {
+        "query_embedding_est": 6,
+        "prompt": 407,
+        "completion": 21
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [
+        1
+      ],
+      "grounded": true,
+      "cited_files": [
+        "office-handbook.txt"
+      ],
+      "passage_files": [
+        "office-handbook.txt"
+      ],
+      "found": true,
+      "cited": true,
+      "keywords": true,
+      "passed": true,
+      "why": ""
+    },
+    {
+      "id": "capital-france",
+      "question": "What is the capital of France?",
+      "answerable": false,
+      "answer": "I cannot answer this based on the provided text.",
+      "timings": {
+        "embed_ms": 1525.2,
+        "retrieve_ms": 1869.8,
+        "rerank_ms": 400.3,
+        "total_ms": 3795.5
+      },
+      "tokens": {
+        "query_embedding_est": 7,
+        "prompt": 0,
+        "completion": 0
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [],
+      "grounded": false,
+      "cited_files": [],
+      "passage_files": [],
+      "passed": true,
+      "why": ""
+    },
+    {
+      "id": "vacation-days",
+      "question": "How many paid vacation days do employees get each year?",
+      "answerable": false,
+      "answer": "I cannot answer this based on the provided text.",
+      "timings": {
+        "embed_ms": 455.1,
+        "retrieve_ms": 1396.0,
+        "rerank_ms": 422.4,
+        "total_ms": 2273.9
+      },
+      "tokens": {
+        "query_embedding_est": 11,
+        "prompt": 0,
+        "completion": 0
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [],
+      "grounded": false,
+      "cited_files": [],
+      "passage_files": [],
+      "passed": true,
+      "why": ""
+    },
+    {
+      "id": "ceo-name",
+      "question": "What is the name of Northwind's CEO?",
+      "answerable": false,
+      "answer": "I cannot answer this based on the provided text.",
+      "timings": {
+        "embed_ms": 1365.0,
+        "retrieve_ms": 1441.6,
+        "rerank_ms": 503.2,
+        "total_ms": 3310.0
+      },
+      "tokens": {
+        "query_embedding_est": 10,
+        "prompt": 0,
+        "completion": 0
+      },
+      "cost_usd": {
+        "embedding": 0.0,
+        "rerank": 0.002,
+        "llm": 0.0,
+        "total": 0.002
+      },
+      "citations": [],
+      "grounded": false,
+      "cited_files": [],
+      "passage_files": [],
+      "passed": true,
+      "why": ""
+    }
+  ]
+}

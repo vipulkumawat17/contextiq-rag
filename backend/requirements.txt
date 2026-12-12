@@ -5,7 +5,13 @@ google-genai>=1.0
 cohere>=5.13
 groq>=0.30
 pydantic-settings>=2.15
-
+pypdf>=5.0
+tiktoken>=0.8
+fastapi>=0.115
+uvicorn[standard]>=0.30     # the server that runs FastAPI
+python-multipart>=0.0.9     # lets FastAPI read file uploads
+httpx>=0.27   
+pytest>=8.0
 ##API_KEY= eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIiwic3ViamVjdCI6ImFwaS1rZXk6YTI1NWI3YzYtODEwMy00YzMzLWFkMTMtMTA0ZDk2NGJmN2RlIn0.MRD6AMiioW0wqr_DrsfZp7_UxaaMJfmFMFwAYmKj2LM
 ## Cluster API key for Qdrant. You can get it from https://cloud.qdrant.io/account/api-keys
 ## cluster endpoint: https://f6a491c4-81ed-45db-bec0-fd50cc8fcbd4.sa-east-1-0.aws.cloud.qdrant.io

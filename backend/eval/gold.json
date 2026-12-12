@@ -1,0 +1,40 @@
+{
+  "_about": [
+    "The gold set: questions with known right answers about the 2 Phase 3 sample files.",
+    "must_include: every item must appear in the answer (case does not matter).",
+    "An item with | means any one of them is enough: '3|three' accepts '3' or 'three'.",
+    "expected_source: the file the answer must come from (and be cited from).",
+    "answerable=false: the documents don't say, so the right answer is 'I cannot answer...'.",
+    "Add your own cases at the end. Keep ids unique."
+  ],
+  "docs": ["refund-policy.md", "office-handbook.txt"],
+  "cases": [
+    {"id": "refund-window", "question": "How many days do I have to ask for a full refund?",
+     "answerable": true, "expected_source": "refund-policy.md", "must_include": ["30"]},
+    {"id": "card-refund-time", "question": "How long do card refunds take to show up on my statement?",
+     "answerable": true, "expected_source": "refund-policy.md", "must_include": ["5", "10"]},
+    {"id": "bank-transfer-time", "question": "How long can a refund by bank transfer take?",
+     "answerable": true, "expected_source": "refund-policy.md", "must_include": ["14"]},
+    {"id": "how-to-request", "question": "Which email address do I write to for a refund?",
+     "answerable": true, "expected_source": "refund-policy.md", "must_include": ["billing@northwind.example"]},
+    {"id": "refund-fee", "question": "Does Northwind charge a fee for refunds?",
+     "answerable": true, "expected_source": "refund-policy.md",
+     "must_include": ["not charge|no fee|doesn't charge|does not|no charge|free"]},
+    {"id": "dogs", "question": "Can I bring my dog to the office?",
+     "answerable": true, "expected_source": "office-handbook.txt", "must_include": ["friday"]},
+    {"id": "remote-days", "question": "How many days a week can I work from home?",
+     "answerable": true, "expected_source": "office-handbook.txt", "must_include": ["3|three"]},
+    {"id": "core-hours", "question": "What are the core hours when everyone must be online?",
+     "answerable": true, "expected_source": "office-handbook.txt", "must_include": ["10", "4"]},
+    {"id": "meal-limit", "question": "How much is paid back for meals on a business trip?",
+     "answerable": true, "expected_source": "office-handbook.txt", "must_include": ["40"]},
+    {"id": "opening-hours", "question": "When is the office open?",
+     "answerable": true, "expected_source": "office-handbook.txt", "must_include": ["8"]},
+    {"id": "capital-france", "question": "What is the capital of France?",
+     "answerable": false},
+    {"id": "vacation-days", "question": "How many paid vacation days do employees get each year?",
+     "answerable": false},
+    {"id": "ceo-name", "question": "What is the name of Northwind's CEO?",
+     "answerable": false}
+  ]
+}

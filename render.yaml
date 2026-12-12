@@ -1,0 +1,39 @@
+# Phase 6: tells Render how to run Mini RAG (a "Blueprint").
+# Render reads this file from the root of your GitHub repo.
+#
+# One web service runs the FastAPI app, which also serves frontend/index.html,
+# so the page and the API share one address: https://<name>.onrender.com
+# The documents live in Qdrant Cloud, not on Render's disk, so nothing is
+# lost when the free server sleeps or restarts.
+services:
+  - type: web
+    name: mini-rag              # becomes https://mini-rag-XXXX.onrender.com
+    runtime: python
+    plan: free                  # sleeps after 15 min without visits; wakes in about a minute
+    region: frankfurt           # oregon, ohio, virginia, frankfurt or singapore: pick the one nearest your Qdrant cluster
+    buildCommand: pip install -r backend/requirements.txt
+    # Render gives the port in $PORT. 0.0.0.0 = accept connections from outside.
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    # Deploy a new commit only after the GitHub Actions tests passed.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION     # same Python as on your PC
+        value: 3.13.5
+      # Secrets: "sync: false" = Render asks you for them once, and they
+      # never go into this file or GitHub.
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: COHERE_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      # Everything else uses the defaults in backend/app/config.py, which are
+      # the same as .env.example. Add a line here (or in the dashboard) for
+      # any setting you changed in your own .env, for example:
+      # - key: LLM_MODEL
+      #   value: gemini-3.8-flash

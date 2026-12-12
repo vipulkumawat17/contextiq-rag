@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini RAG</title>
+<link rel="icon" href="data:,">
+<!--
+  Phase 5 + 6: the web page. One file, no build step, no framework.
+  FastAPI serves it (http://127.0.0.1:8000 locally, https://<name>.onrender.com
+  on Render) and it calls the /api/... endpoints on the same address.
+  Phase 6: when the server has APP_PASSWORD set, a password box appears at
+  the top. The password is kept in this browser (localStorage) and sent as
+  the X-App-Password header with every call.
+-->
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e3e6eb;
+    --accent: #2f5bea; --accent-soft: #e8eeff; --ok: #1a7f4b; --warn: #b54708; --err: #c4320a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151b; --card: #1b1f27; --text: #e7e9ee; --muted: #98a2b3; --line: #2c323d;
+            --accent: #7c9cff; --accent-soft: #232c45; --ok: #4ec98a; --warn: #f0a050; --err: #ff7a5c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--card); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  #health { color: var(--muted); font-size: 13px; }
+  #pwBox { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 13px; }
+  #pwBox input { width: 160px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+  #pwBox button { padding: 4px 10px; font-size: 13px; }
+  #pwBox.hidden { display: none; }
+  main { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  label { font-size: 13px; color: var(--muted); display: block; margin: 10px 0 4px; }
+  input[type=text], textarea, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+  textarea { resize: vertical; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: wait; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; color: var(--muted); cursor: pointer; }
+  #drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .status { font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
+  .status.ok { color: var(--ok); } .status.err { color: var(--err); } .status.warn { color: var(--warn); }
+  #docs { list-style: none; margin: 0; padding: 0; }
+  #docs li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  #docs li:last-child { border-bottom: 0; }
+  #docs .name { overflow-wrap: anywhere; }
+  #docs .n { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  #docs button { padding: 2px 8px; font-size: 12px; border-color: var(--line); background: transparent; color: var(--err); }
+  .muted { color: var(--muted); font-size: 13px; }
+  #answer { font-size: 16px; white-space: pre-wrap; }
+  #answer.no { color: var(--warn); }
+  .cite { display: inline-block; min-width: 1.6em; padding: 0 4px; margin: 0 1px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; vertical-align: 1px; }
+  .src { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .src.cited { border-color: var(--accent); }
+  .src.flash { background: var(--accent-soft); }
+  .src .head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+  .src .scores { color: var(--muted); font-size: 12px; }
+  .src details { margin-top: 6px; } .src summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .src pre { white-space: pre-wrap; font: 13px/1.5 ui-monospace, Consolas, monospace; margin: 6px 0 0; max-height: 260px; overflow: auto; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .metrics h3 { font-size: 13px; color: var(--muted); font-weight: 500; margin: 0 0 6px; }
+  .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); margin-bottom: 6px; }
+  .bar span:nth-child(1) { background: #8aa4ff; } .bar span:nth-child(2) { background: #5fc4a8; }
+  .bar span:nth-child(3) { background: #f2b562; } .bar span:nth-child(4) { background: #e2798f; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  td { padding: 2px 0; } td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mini RAG</h1>
+  <span id="health">Connecting to the API…</span>
+  <form id="pwBox" class="hidden" autocomplete="on">
+    <label for="pw" style="margin:0">Password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button type="submit">Save</button>
+    <span id="pwState" class="muted"></span>
+  </form>
+</header>
+
+<main>
+  <!-- Left: add and manage documents -->
+  <section>
+    <div class="card">
+      <h2>1. Add documents</h2>
+      <div id="drop" tabindex="0">Drop .txt, .md or .pdf files here<br>or click to choose</div>
+      <input id="file" type="file" accept=".txt,.md,.markdown,.pdf" multiple hidden>
+      <div id="upStatus" class="status"></div>
+
+      <label for="pTitle">…or paste text</label>
+      <input id="pTitle" type="text" placeholder="Title, e.g. Meeting notes">
+      <textarea id="pText" rows="5" placeholder="Paste text here" style="margin-top:6px"></textarea>
+      <div class="row"><button id="pBtn">Add text</button></div>
+      <div id="pStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Documents in Qdrant <span id="total" class="muted"></span></h2>
+      <ul id="docs"><li class="muted">Loading…</li></ul>
+    </div>
+  </section>
+
+  <!-- Right: ask and see the answer -->
+  <section>
+    <div class="card">
+      <h2>2. Ask a question</h2>
+      <textarea id="q" rows="2" placeholder="e.g. How long do card refunds take?"></textarea>
+      <div class="row">
+        <button id="askBtn">Ask</button>
+        <select id="onlySrc" style="width:auto;max-width:60%"><option value="">Search all documents</option></select>
+        <span class="muted">Ctrl+Enter to ask</span>
+      </div>
+      <div id="qStatus" class="status"></div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="card">
+        <h2>Answer</h2>
+        <div id="answer"></div>
+        <div id="why" class="muted" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>Sources <span class="muted">(blue border = cited in the answer)</span></h2>
+        <div id="sources"></div>
+      </div>
+      <div class="card">
+        <h2>Metrics</h2>
+        <div class="metrics">
+          <div><h3>Time</h3><div id="bar" class="bar"></div><table id="tTime"></table></div>
+          <div><h3>Tokens</h3><table id="tTok"></table></div>
+          <div><h3>Estimated cost (USD)</h3><table id="tCost"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const API = "";  // "" = same address as this page
+const $ = (id) => document.getElementById(id);
+
+// Escape text before putting it in HTML, so a document can't inject tags.
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Phase 6: the password, if the server wants one. Kept in this browser only.
+let password = localStorage.getItem("miniRagPassword") || "";
+
+async function api(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (password) headers["X-App-Password"] = password;
+  const res = await fetch(API + path, { ...options, headers });
+  let body = null;
+  try { body = await res.json(); } catch { /* not JSON */ }
+  if (!res.ok) {
+    let msg = body?.detail ?? res.statusText;
+    if (Array.isArray(msg)) msg = msg.map((d) => d.msg).join("; ");  // FastAPI validation errors
+    if (res.status === 401) { $("pwBox").classList.remove("hidden"); $("pw").focus(); }
+    throw new Error(`${res.status}: ${msg}`);
+  }
+  return body;
+}
+
+function setStatus(el, text, kind = "") { el.textContent = text; el.className = "status " + kind; }
+
+// ---------- health and document list
+async function loadHealth() {
+  try {
+    const h = await api("/api/health");
+    $("health").textContent = `LLM ${h.llm} · reranker ${h.reranker} · embeddings ${h.embedding} · collection ${h.collection}`;
+    $("pwBox").classList.toggle("hidden", !h.password_required);
+    $("pwState").textContent = password ? "saved" : "";
+  } catch (e) { $("health").textContent = "API not reachable: " + e.message; }
+}
+
+$("pwBox").onsubmit = (e) => {
+  e.preventDefault();
+  password = $("pw").value;
+  localStorage.setItem("miniRagPassword", password);
+  $("pw").value = "";
+  $("pwState").textContent = password ? "saved" : "";
+  loadDocs();
+};
+
+async function loadDocs() {
+  const list = $("docs"), select = $("onlySrc"), keep = select.value;
+  try {
+    const d = await api("/api/sources");
+    $("total").textContent = `(${d.sources.length} files, ${d.total_chunks} chunks)`;
+    list.innerHTML = d.sources.length ? "" : '<li class="muted">Nothing yet. Add a file above.</li>';
+    select.innerHTML = '<option value="">Search all documents</option>';
+    for (const s of d.sources) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="name">${esc(s.source)}</span><span class="n">${s.chunks} chunk${s.chunks === 1 ? "" : "s"}</span>`;
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = () => removeDoc(s.source, del);
+      li.appendChild(del);
+      list.appendChild(li);
+      select.add(new Option("Only " + s.source, s.source));
+    }
+    select.value = d.sources.some((s) => s.source === keep) ? keep : "";
+  } catch (e) { list.innerHTML = `<li class="status err">${esc(e.message)}</li>`; }
+}
+
+async function removeDoc(source, btn) {
+  btn.disabled = true;
+  try { await api("/api/sources/" + encodeURIComponent(source), { method: "DELETE" }); }
+  catch (e) { alertInline(e.message); }
+  loadDocs();
+}
+function alertInline(msg) { setStatus($("upStatus"), msg, "err"); }
+
+// ---------- upload files
+async function uploadFiles(files) {
+  const st = $("upStatus");
+  const lines = [];
+  for (const f of files) {
+    setStatus(st, [...lines, `Uploading ${f.name}…`].join("\n"));
+    const form = new FormData();
+    form.append("file", f);
+    try {
+      const r = await api("/api/ingest/file", { method: "POST", body: form });
+      const extra = r.stale_removed ? `, ${r.stale_removed} old chunks removed` : "";
+      lines.push(`✓ ${r.source}: ${r.chunks} chunks, ${r.tokens} tokens in ${r.seconds} s${extra}`);
+    } catch (e) { lines.push(`✗ ${f.name}: ${e.message}`); }
+  }
+  setStatus(st, lines.join("\n"), lines.some((l) => l.startsWith("✗")) ? "err" : "ok");
+  loadDocs();
+}
+
+const drop = $("drop");
+drop.onclick = () => $("file").click();
+drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") $("file").click(); };
+$("file").onchange = (e) => { uploadFiles([...e.target.files]); e.target.value = ""; };
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); uploadFiles([...e.dataTransfer.files]); };
+
+// ---------- paste text
+$("pBtn").onclick = async () => {
+  const title = $("pTitle").value.trim(), text = $("pText").value;
+  if (!title || !text.trim()) return setStatus($("pStatus"), "Give it a title and some text.", "err");
+  $("pBtn").disabled = true;
+  setStatus($("pStatus"), "Adding…");
+  try {
+    const r = await api("/api/ingest/text", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, text }),
+    });
+    setStatus($("pStatus"), `✓ ${r.source}: ${r.chunks} chunks`, "ok");
+    $("pText").value = "";
+    loadDocs();
+  } catch (e) { setStatus($("pStatus"), e.message, "err"); }
+  $("pBtn").disabled = false;
+};
+
+// ---------- ask
+async function ask() {
+  const question = $("q").value.trim();
+  if (!question) return;
+  $("askBtn").disabled = true;
+  setStatus($("qStatus"), "Thinking… (embed → search → rerank → LLM)");
+  try {
+    const body = { question };
+    if ($("onlySrc").value) body.source = $("onlySrc").value;
+    const r = await api("/api/query", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    setStatus($("qStatus"), "");
+    showResult(r);
+  } catch (e) {
+    setStatus($("qStatus"), e.message, e.message.startsWith("429") ? "warn" : "err");
+  }
+  $("askBtn").disabled = false;
+}
+$("askBtn").onclick = ask;
+$("q").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask(); };
+
+function showResult(r) {
+  $("result").classList.remove("hidden");
+
+  // Answer: escape it, then turn [n] into clickable badges.
+  const html = esc(r.answer).replace(/\[(\d+)\]/g, (m, n) => `<span class="cite" data-n="${n}" title="Show source ${n}">${n}</span>`);
+  $("answer").innerHTML = html;
+  $("answer").className = r.grounded ? "" : "no";
+  const d = r.debug;
+  $("why").textContent = r.grounded
+    ? `Searched ${d.retrieved} chunks, kept the best ${r.sources.length} after rerank, cited ${r.citations.length}.`
+    : r.sources.length
+      ? `The LLM read ${r.sources.length} passages and found no answer in them.`
+      : `Searched ${d.retrieved} chunks; none passed the rerank score filter (${d.min_score}). Best scores: ${d.reranked_scores.join(", ") || "none"}. The LLM was not called.`;
+
+  // Sources
+  $("sources").innerHTML = r.sources.length ? "" : '<p class="muted">No passages were relevant enough.</p>';
+  for (const s of r.sources) {
+    const div = document.createElement("div");
+    div.className = "src" + (s.cited ? " cited" : "");
+    div.id = "src-" + s.n;
+    const where = esc(s.title || s.source) + (s.section ? " › " + esc(s.section) : "");
+    div.innerHTML = `
+      <div class="head"><strong>[${s.n}] ${where}</strong>
+        <span class="scores">rerank ${s.rerank_score.toFixed(3)} · vector ${s.vector_score.toFixed(3)} · ${esc(s.source)} #${s.chunk_index}</span></div>
+      <details><summary>Show the chunk text</summary><pre>${esc(s.text)}</pre></details>`;
+    $("sources").appendChild(div);
+  }
+  document.querySelectorAll(".cite").forEach((c) => (c.onclick = () => {
+    const el = $("src-" + c.dataset.n);
+    if (!el) return;
+    el.querySelector("details").open = true;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 1200);
+  }));
+
+  // Metrics
+  const t = r.timings, stages = ["embed_ms", "retrieve_ms", "rerank_ms", "generate_ms"];
+  const total = t.total_ms || 1;
+  $("bar").innerHTML = stages.map((k) => `<span style="width:${((t[k] || 0) / total) * 100}%" title="${k}"></span>`).join("");
+  const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  $("tTime").innerHTML = stages.map((k) => row(k.replace("_ms", ""), t[k] != null ? `${Math.round(t[k])} ms` : "skipped")).join("")
+    + row("<strong>total</strong>", `<strong>${Math.round(t.total_ms)} ms</strong>`);
+  const k = r.tokens;
+  $("tTok").innerHTML = row("prompt (sent to LLM)", k.prompt) + row("completion (written)", k.completion) + row("question (est.)", k.query_embedding_est);
+  const c = r.cost_usd, usd = (v) => "$" + v.toFixed(6);
+  $("tCost").innerHTML = row("LLM", usd(c.llm)) + row("rerank", usd(c.rerank)) + row("embedding", usd(c.embedding)) + row("<strong>total</strong>", `<strong>${usd(c.total)}</strong>`);
+}
+
+loadHealth();
+loadDocs();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Phase 6: run the offline tests on GitHub for every push and pull request.
+# They use fakes (no API keys), so no secrets are needed here.
+# Render waits for this check to pass before it deploys (autoDeployTrigger: checksPass).
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
